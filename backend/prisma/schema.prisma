@@ -1,0 +1,114 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  profile      Profile?
+}
+
+model Profile {
+  id         String   @id @default(uuid())
+  userId     String   @unique
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name       String?
+  kycStatus  String   @default("NOT_STARTED")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Asset {
+  id      String @id @default(uuid())
+  symbol  String @unique
+  network String
+  ads     Ad[]
+}
+
+model PaymentMethod {
+  id   String @id @default(uuid())
+  name String @unique
+  ads  Ad[]
+}
+
+model Advertiser {
+  id             String   @id @default(uuid())
+  displayName    String
+  isVerified     Boolean  @default(false)
+  completionRate Float    @default(0)
+  ordersCount    Int      @default(0)
+  createdAt      DateTime @default(now())
+  ads            Ad[]
+}
+
+model Ad {
+  id               String        @id @default(uuid())
+  advertiserId     String
+  advertiser       Advertiser    @relation(fields: [advertiserId], references: [id], onDelete: Cascade)
+  assetId         String
+  asset            Asset         @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  side             String
+  price           Float
+  available        Float
+  minLimit         Float
+  maxLimit         Float
+  paymentMethodId  String
+  paymentMethod    PaymentMethod @relation(fields: [paymentMethodId], references: [id], onDelete: Cascade)
+  status           String        @default("ACTIVE")
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  orders           Order[]
+}
+
+model Order {
+  id           String   @id @default(uuid())
+  orderId     String   @unique
+  adId         String
+  ad           Ad       @relation(fields: [adId], references: [id], onDelete: Cascade)
+  amountFiat   Float
+  amountCrypto Float
+  price        Float
+  side         String
+  status       String   @default("PENDING_PAYMENT")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model BridgeSession {
+  id                   String    @id @default(uuid())
+  sessionId            String    @unique
+  merchantId           String
+  merchantName         String?
+  merchantReturnUrl    String
+  amountFiat           Float
+  fiatCurrency         String    @default("INR")
+  asset                String    @default("USDT_TRON")
+  quoteRate            Float
+  expiresAt            DateTime
+  paymentInstructions  Json
+  status               String
+  verifiedReferenceId  String?
+  verifyAttempts       Int       @default(0)
+  cooldownUntil        DateTime?
+  vaultAmount          Float?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+  bankTransactions    BankTransaction[] @relation("MatchedTransactions")
+}
+
+model BankTransaction {
+  id               String        @id @default(uuid())
+  referenceId      String
+  amountFiat       Float
+  receiverKey      String
+  createdAt        DateTime      @default(now())
+  matchedSessionId String?
+  matchedSession   BridgeSession? @relation("MatchedTransactions", fields: [matchedSessionId], references: [id])
+}

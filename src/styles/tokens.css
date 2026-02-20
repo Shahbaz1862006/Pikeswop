@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+@theme {
+  /* Pikeswop Design Tokens - Pixel-Perfect */
+  --radius: 6px;
+  --color-pike-bg-main: #2A3147;
+  --color-pike-bg-panel: #171E31;
+  --color-pike-bg-sidebar: #1E2536;
+  --color-pike-bg-card: #2F3850;
+  --color-pike-bg-input: #26304A;
+  --color-pike-bg-header: #232B3F;
+  --color-pike-border: rgba(255, 255, 255, 0.06);
+  --color-pike-border-neutral: rgba(255, 255, 255, 0.12);
+  --color-pike-text: #E6EAF2;
+  --color-pike-muted: #AAB3C5;
+  --color-pike-disabled: #7E889E;
+  --color-pike-green: #88BF40;
+  --color-pike-green-dark: #6FAF2F;
+  --color-pike-danger: #F05B5B;
+}
