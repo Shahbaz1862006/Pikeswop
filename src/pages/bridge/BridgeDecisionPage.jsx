@@ -131,7 +131,7 @@ export default function BridgeDecisionPage() {
               required.
             </p>
             <PrimaryButton onClick={handleSendToMerchant} disabled={transferMutation.isPending} className="w-full">
-              {transferMutation.isPending ? 'Processing...' : 'Confirm Deposit to Merchant'}
+              {transferMutation.isPending ? 'Processing...' : 'Deposit to Merchant'}
             </PrimaryButton>
             {transferError && <p className="text-xs mt-2" style={{ color: '#F05B5B' }}>{transferError}</p>}
           </div>
